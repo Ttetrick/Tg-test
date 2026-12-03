@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPN Панель — 15 мест</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263349;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --accent: #3b82f6;
+    --accent-bg: rgba(59, 130, 246, 0.15);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.12);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.15);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--card);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .date-badge {
+    background: var(--accent-bg);
+    color: #60a5fa;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--bg);
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .price-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--accent);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    width: 70px;
+    text-align: center;
+  }
+  .price-input:focus { outline: none; border-bottom-style: solid; }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: var(--card-hover); border-color: #475569; }
+  .btn.active { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+  }
+
+  th, td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  th {
+    background-color: var(--bg);
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  th.current-month {
+    background-color: #172554;
+    color: #60a5fa;
+  }
+
+  /* Фиксация первого столбца при скролле на телефоне */
+  th:first-child, td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    text-align: left;
+    padding-left: 12px;
+    border-right: 1px solid var(--border);
+  }
+
+  th:first-child { background-color: var(--bg); }
+  td:first-child { background-color: var(--card); }
+  tr.paid-row td:first-child { background-color: #183434; }
+  tr.unpaid-row td:first-child { background-color: #262335; }
+
+  tr.paid-row { background-color: var(--green-bg); }
+  tr.unpaid-row { background-color: rgba(239, 68, 68, 0.04); }
+
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .user-num {
+    color: var(--text-muted);
+    font-size: 12px;
+    min-width: 20px;
+  }
+
+  .name-input {
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 14px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    width: 130px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .note-input {
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 12px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    width: 110px;
+    color: var(--text-muted);
+  }
+
+  .name-input:hover, .name-input:focus,
+  .note-input:hover, .note-input:focus {
+    border-color: var(--border);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+    vertical-align: middle;
+    background: var(--bg);
+  }
+
+  input[type="checkbox"]:hover { border-color: var(--green); }
+
+  input[type="checkbox"]:checked {
+    background-color: var(--green);
+    border-color: var(--green);
+  }
+
+  input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    left: 4px;
+    top: -1px;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--green);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🛡️ Учет VPN (15 слотов)</h1>
+    <div class="date-badge" id="currentDateDisplay"></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Сдали в этом месяце</div>
+      <div class="stat-value" id="paidCountStat" style="color: var(--green);">0 / 15</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Должников</div>
+      <div class="stat-value" id="unpaidCountStat" style="color: var(--red);">15</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Цена с человека (₽)</div>
+      <div class="stat-value">
+        <input type="number" id="pricePerUser" class="price-input" value="150" min="0" onchange="updatePrice(this.value)"> ₽
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Собрано за месяц</div>
+      <div class="stat-value" id="collectedMoneyStat">0 / 2250 ₽</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="filterBtn" onclick="toggleFilter()">🔍 Только должники</button>
+    <button class="btn btn-primary" onclick="copyDebtorsList()">📋 Скопировать список должников</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr id="tableHeader">
+          <th>Пользователь и заметка</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <span>Автосохранение в браузере • Кликните по имени или заметке для правки</span>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn" onclick="exportData()">💾 Скачать бекап</button>
+      <button class="btn" onclick="importData()">📂 Загрузить бекап</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово!</div>
+
+<script>
+  const TOTAL_SLOTS = 15;
+  const monthNames = [
+    "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+  ];
+
+  // Приведение массива ровно к 15 элементам
+  function normalizeUsers(rawList) {
+    const result = [];
+    for (let i = 0; i < TOTAL_SLOTS; i++) {
+      if (rawList && rawList[i]) {
+        if (typeof rawList[i] === 'string') {
+          result.push({ name: rawList[i], note: "" });
+        } else {
+          result.push({
+            name: rawList[i].name || (i === 0 ? "Я (Админ)" : `Пользователь ${i + 1}`),
+            note: rawList[i].note || ""
+          });
+        }
+      } else {
+        result.push({
+          name: i === 0 ? "Я (Админ)" : `Пользователь ${i + 1}`,
+          note: ""
+        });
+      }
+    }
+    return result;
+  }
+
+  // Безопасная загрузка из localStorage
+  let users;
+  try {
+    const v2 = JSON.parse(localStorage.getItem('vpn_users_v2'));
+    const v1 = JSON.parse(localStorage.getItem('vpn_users'));
+    users = normalizeUsers(v2 || v1);
+  } catch (e) {
+    users = normalizeUsers(null);
+  }
+
+  let payments = {};
+  try {
+    payments = JSON.parse(localStorage.getItem('vpn_payments')) || {};
+  } catch (e) {
+    payments = {};
+  }
+
+  let pricePerUser = Number(localStorage.getItem('vpn_price'));
+  if (isNaN(pricePerUser) || localStorage.getItem('vpn_price') === null) {
+    pricePerUser = 150;
+  }
+
+  let showOnlyDebtors = false;
+  document.getElementById('pricePerUser').value = pricePerUser;
+
+  // Текущая дата
+  const now = new Date();
+  const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('currentDateDisplay').textContent = 
+    `📅 ${now.toLocaleDateString('ru-RU', dateOptions)}`;
+
+  // Генерация 4 месяцев (текущий + 3 будущих)
+  const monthsToShow = [];
+  for (let i = 0; i < 4; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    monthsToShow.push({
+      key: key,
+      label: `${monthNames[d.getMonth()]} ${d.getFullYear()}`,
+      shortLabel: monthNames[d.getMonth()],
+      isCurrent: i === 0
+    });
+  }
+
+  const currentMonthKey = monthsToShow[0].key;
+
+  // Заполнение шапки таблицы месяцами
+  const tableHeader = document.getElementById('tableHeader');
+  monthsToShow.forEach(m => {
+    const th = document.createElement('th');
+    th.textContent = m.isCurrent ? `${m.shortLabel} (Текущий)` : m.label;
+    if (m.isCurrent) th.classList.add('current-month');
+    tableHeader.appendChild(th);
+  });
+
+  function saveData() {
+    localStorage.setItem('vpn_users_v2', JSON.stringify(users));
+    localStorage.setItem('vpn_payments', JSON.stringify(payments));
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function updatePrice(val) {
+    pricePerUser = Math.max(0, Number(val) || 0);
+    document.getElementById('pricePerUser').value = pricePerUser;
+    localStorage.setItem('vpn_price', pricePerUser);
+    updateStats();
+  }
+
+  function togglePayment(userIndex, monthKey) {
+    if (!payments[userIndex]) payments[userIndex] = {};
+    payments[userIndex][monthKey] = !payments[userIndex][monthKey];
+    saveData();
+    render();
+  }
+
+  function updateUserField(index, field, value) {
+    users[index][field] = value;
+    saveData();
+  }
+
+  function toggleFilter() {
+    showOnlyDebtors = !showOnlyDebtors;
+    const btn = document.getElementById('filterBtn');
+    btn.classList.toggle('active', showOnlyDebtors);
+    btn.textContent = showOnlyDebtors ? '👥 Показать всех' : '🔍 Только должники';
+    render();
+  }
+
+  function updateStats() {
+    let paidCount = 0;
+    for (let i = 0; i < TOTAL_SLOTS; i++) {
+      if (payments[i] && payments[i][currentMonthKey]) {
+        paidCount++;
+      }
+    }
+    const unpaidCount = TOTAL_SLOTS - paidCount;
+    const collected = paidCount * pricePerUser;
+    const totalExpected = TOTAL_SLOTS * pricePerUser;
+
+    document.getElementById('paidCountStat').textContent = `${paidCount} / ${TOTAL_SLOTS}`;
+    document.getElementById('unpaidCountStat').textContent = unpaidCount;
+    document.getElementById('collectedMoneyStat').textContent = `${collected} / ${totalExpected} ₽`;
+  }
+
+  function copyDebtorsList() {
+    const debtors = [];
+    users.forEach((u, idx) => {
+      const isPaid = payments[idx] && payments[idx][currentMonthKey];
+      if (!isPaid) {
+        const notePart = u.note.trim() ? ` (${u.note.trim()})` : '';
+        debtors.push(`• ${u.name}${notePart}`);
+      }
+    });
+
+    if (debtors.length === 0) {
+      showToast('🎉 Все оплатили текущий месяц!');
+      return;
+    }
+
+    const text = `VPN за ${monthsToShow[0].shortLabel.toLowerCase()} (${pricePerUser} ₽) не оплатили:\n\n` + debtors.join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`📋 Скопировано должников: ${debtors.length}`);
+    }).catch(() => {
+      alert(text);
+    });
+  }
+
+  function exportData() {
+    const backup = {
+      version: 2,
+      date: new Date().toISOString(),
+      pricePerUser,
+      users,
+      payments
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vpn-backup-${now.toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('💾 Бекап скачан');
+  }
+
+  function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = event => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (parsed.users && parsed.payments) {
+            users = normalizeUsers(parsed.users);
+            payments = parsed.payments;
+            if (parsed.pricePerUser !== undefined) {
+              pricePerUser = Number(parsed.pricePerUser) || 0;
+              document.getElementById('pricePerUser').value = pricePerUser;
+              localStorage.setItem('vpn_price', pricePerUser);
+            }
+            saveData();
+            render();
+            showToast('✅ Бекап успешно загружен!');
+          } else {
+            alert('Неверный формат файла.');
+          }
+        } catch (err) {
+          alert('Ошибка при чтении файла.');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+
+  function render() {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    users.forEach((user, idx) => {
+      const isCurrentPaid = !!(payments[idx] && payments[idx][currentMonthKey]);
+
+      if (showOnlyDebtors && isCurrentPaid) return;
+
+      const tr = document.createElement('tr');
+      tr.className = isCurrentPaid ? 'paid-row' : 'unpaid-row';
+
+      // Первый столбец: номер, имя, заметка
+      const tdUser = document.createElement('td');
+      const userCell = document.createElement('div');
+      userCell.className = 'user-cell';
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'user-num';
+      numSpan.textContent = `${idx + 1}.`;
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'name-input';
+      nameInput.value = user.name;
+      nameInput.placeholder = 'Имя';
+      nameInput.onchange = (e) => updateUserField(idx, 'name', e.target.value);
+
+      const noteInput = document.createElement('input');
+      noteInput.type = 'text';
+      noteInput.className = 'note-input';
+      noteInput.value = user.note;
+      noteInput.placeholder = 'Заметка / @ник';
+      noteInput.onchange = (e) => updateUserField(idx, 'note', e.target.value);
+
+      userCell.append(numSpan, nameInput, noteInput);
+      tdUser.appendChild(userCell);
+      tr.appendChild(tdUser);
+
+      // Чекбоксы по месяцам
+      monthsToShow.forEach(m => {
+        const td = document.createElement('td');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!(payments[idx] && payments[idx][m.key]);
+        cb.onchange = () => togglePayment(idx, m.key);
+        td.appendChild(cb);
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    updateStats();
+  }
+
+  render();
+</script>
+</body>
+</html>
